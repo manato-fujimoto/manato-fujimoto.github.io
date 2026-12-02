@@ -1,0 +1,48 @@
+.conference-periods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  border-bottom: 1px solid var(--line);
+}
+.conference-periods button {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .55rem .85rem;
+  border: 1px solid var(--line);
+  border-bottom: 2px solid transparent;
+  border-radius: 5px 5px 0 0;
+  background: #0c1017;
+  color: var(--muted);
+  font: 500 .875rem/1.5 var(--sans);
+  text-align: left;
+  cursor: pointer;
+}
+.conference-periods button:hover { color: var(--ink); }
+.conference-periods button[aria-selected="true"] {
+  border-color: #2f517b;
+  border-bottom-color: var(--accent);
+  background: #193354;
+  color: #e4efff;
+}
+.conference-periods button:focus-visible, .conference-period:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.conference-periods button span {
+  min-width: 1.55rem;
+  padding: .05rem .35rem;
+  border-radius: 1rem;
+  background: #090b10;
+  color: #b9d8ff;
+  font-size: .8rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.conference-period[hidden] { display: none; }
+.conference-periods[hidden] { display: none; }
+
+@media print {
+  .conference-periods { display: none; }
+  .conference-period[hidden] { display: block; }
+}

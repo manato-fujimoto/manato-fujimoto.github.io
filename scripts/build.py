@@ -393,9 +393,11 @@ def shell(page, lang, body, news_item=None):
     verification_meta = f'\n  <meta name="google-site-verification" content="{E(verification, quote=True)}">' if verification and page == 'index' and lang == 'en' else ''
     page_scripts = ''
     if page == 'publications':
+        publications_css_version = sha256((OUT / 'assets/publications.css').read_bytes()).hexdigest()[:12]
+        publications_js_version = sha256((OUT / 'assets/publications.js').read_bytes()).hexdigest()[:12]
         timeline_css_version = sha256((OUT / 'assets/timeline.css').read_bytes()).hexdigest()[:12]
         timeline_js_version = sha256((OUT / 'assets/timeline.js').read_bytes()).hexdigest()[:12]
-        page_scripts = f'\n  <link rel="stylesheet" href="{root}assets/timeline.css?v={timeline_css_version}">\n  <script src="{root}assets/publications.js" defer></script>\n  <script src="{root}assets/timeline.js?v={timeline_js_version}" defer></script>'
+        page_scripts = f'\n  <link rel="stylesheet" href="{root}assets/publications.css?v={publications_css_version}">\n  <link rel="stylesheet" href="{root}assets/timeline.css?v={timeline_css_version}">\n  <script src="{root}assets/publications.js?v={publications_js_version}" defer></script>\n  <script src="{root}assets/timeline.js?v={timeline_js_version}" defer></script>'
     if page == 'publications':
         funding_css_version = sha256((OUT / 'assets/funding.css').read_bytes()).hexdigest()[:12]
         funding_js_version = sha256((OUT / 'assets/funding.js').read_bytes()).hexdigest()[:12]
@@ -787,6 +789,31 @@ def research_funding(lang):
     note = '研究課題名は英語表記からの日本語訳です。' if ja else 'Project titles are English translations.'
     return f'<section id="research-funding" class="rf" lang="{lang}" aria-labelledby="rf-title">\n  <div class="rf-heading"><h3 id="rf-title">{title}</h3><span>{years}</span></div>\n  <p class="rf-caption">{caption}</p>\n  <div id="rf-main-chart"></div>\n  <details class="rf-more"><summary>{other} <span>{other_detail}</span></summary><div id="rf-other-chart"></div></details>\n  <div id="rf-detail" class="rf-detail" aria-live="polite" aria-atomic="true" hidden></div>\n  <p class="rf-source">{note}</p>\n</section>' + f'<script type="application/json" id="rf-data">{records}</script>'
 
+
+def publication_list(items, lang):
+    bib_root = '../' if lang == 'ja' else ''
+    return '<ol class="publications">' + ''.join(publication_item(p, lang, bib_root=bib_root) for p in items) + '</ol>'
+
+
+def conference_periods(items, lang):
+    recent, archive = [], []
+    for paper in items:
+        year = int(paper['year'])
+        date = bib_date(paper['venue'].rstrip('. ').rsplit(',', 1)[-1].strip()) if year == 2021 else None
+        is_recent = year > 2021 or (date is not None and date[0] in ('oct', 'nov', 'dec'))
+        (recent if is_recent else archive).append(paper)
+
+    labels = ('2021年10月以降', '2021年9月以前') if lang == 'ja' else ('October 2021 onward', 'Through September 2021')
+    label = '国際会議論文の発表時期' if lang == 'ja' else 'International conference publication period'
+    tabs, panels = [], []
+    for period, title, papers in zip(('recent', 'archive'), labels, (recent, archive)):
+        tab_id = f'conference-tab-{period}'
+        panel_id = f'conference-panel-{period}'
+        tabs.append(f'<button type="button" role="tab" id="{tab_id}" aria-controls="{panel_id}">{title} <span>{len(papers)}</span></button>')
+        panels.append(f'<div class="conference-period" id="{panel_id}" aria-labelledby="{tab_id}">{publication_list(papers, lang)}</div>')
+    return f'<div class="conference-periods" role="tablist" aria-label="{label}" hidden>{"".join(tabs)}</div>' + ''.join(panels)
+
+
 def publications(lang):
     ja = lang == 'ja'
     body = intro('研究業績' if ja else 'Publications', eyebrow='業績一覧' if ja else 'Publications')
@@ -801,7 +828,7 @@ def publications(lang):
             year, release = JOURNAL_METRICS['metric_year'], JOURNAL_METRICS['release_year']
             metric_note = f'掲載誌の{year}年Journal Impact Factor（{release}年公表）を、確認できた誌に表示しています。数値から出典を確認できます。' if ja else f'Journal Impact Factors are {year} values, released in {release}, shown where verified. Each value links to its source.'
             body += f'<p class="metrics-note">{metric_note}</p>'
-        body += '<ol class="publications">'+''.join(publication_item(p,lang,bib_root='../' if ja else '') for p in items)+'</ol>'
+        body += conference_periods(items, lang) if kind == 'conference' else publication_list(items, lang)
         body += '</section>'
     # Output Timeline: assets/timeline.js draws it from the lists above; only the years are passed here.
     kinds = {key for key,_ in groups}

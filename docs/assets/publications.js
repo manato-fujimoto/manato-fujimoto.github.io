@@ -4,7 +4,42 @@
   if (!navigation || !groups.length) return;
 
   const links = Array.from(navigation.querySelectorAll('a[href^="#"]'));
+  const periods = document.querySelector('#conference .conference-periods');
+  const tabs = periods ? Array.from(periods.querySelectorAll('[role="tab"]')) : [];
+  const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
   let selectedGroup = 'journal';
+
+  function selectPeriod(index) {
+    tabs.forEach((tab, position) => {
+      const active = position === index;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      panels[position].hidden = !active;
+    });
+  }
+
+  if (periods) {
+    tabs.forEach((tab, index) => {
+      panels[index].setAttribute('role', 'tabpanel');
+      panels[index].tabIndex = 0;
+      tab.addEventListener('click', () => selectPeriod(index));
+      tab.addEventListener('keydown', event => {
+        const destinations = {
+          ArrowLeft: (index + tabs.length - 1) % tabs.length,
+          ArrowRight: (index + 1) % tabs.length,
+          Home: 0,
+          End: tabs.length - 1,
+        };
+        if (!Object.hasOwn(destinations, event.key)) return;
+        event.preventDefault();
+        const destination = destinations[event.key];
+        selectPeriod(destination);
+        tabs[destination].focus();
+      });
+    });
+    selectPeriod(0);
+    periods.hidden = false;
+  }
 
   function hashTarget() {
     try {
@@ -27,6 +62,10 @@
     const target = hashTarget();
     const group = target && target.closest('.publication-group');
     selectGroup(group ? group.id : (location.hash ? selectedGroup : 'journal'));
+    if (group?.id === 'conference') {
+      const index = panels.findIndex(panel => panel.contains(target));
+      selectPeriod(Math.max(index, 0));
+    }
     if (target) requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
   }
 
@@ -38,6 +77,7 @@
     event.preventDefault();
     if (location.hash !== link.hash) history.pushState(null, '', link.hash);
     selectGroup(id);
+    if (id === 'conference') selectPeriod(0);
   });
 
   window.addEventListener('hashchange', followHash);
