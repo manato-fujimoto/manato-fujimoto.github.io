@@ -817,7 +817,9 @@ def conference_periods(items, lang):
 def publications(lang):
     ja = lang == 'ja'
     body = intro('研究業績' if ja else 'Publications', eyebrow='業績一覧' if ja else 'Publications')
-    groups = [('journal','学術論文' if ja else 'Journal Articles'),('conference','国際会議論文' if ja else 'International Conference Proceedings'),('domestic-conference','国内学会発表' if ja else 'Domestic Conference')]
+    groups = [('journal','学術論文' if ja else 'Journal Articles'),('conference','国際会議論文' if ja else 'International Conference Proceedings')]
+    if ja:
+        groups.append(('domestic-conference', '国内学会発表'))
     timeline_label = '業績タイムライン' if ja else 'Output Timeline'
     body += '<nav class="section-nav" aria-label="'+('業績の種別' if ja else 'Publication categories')+'">'+''.join(link('#'+key,label) for key,label in groups+[('output-timeline',timeline_label)])+'</nav>'
     for kind,label in groups:
@@ -830,15 +832,26 @@ def publications(lang):
             body += f'<p class="metrics-note">{metric_note}</p>'
         body += conference_periods(items, lang) if kind == 'conference' else publication_list(items, lang)
         body += '</section>'
-    # Output Timeline: assets/timeline.js draws it from the lists above; only the years are passed here.
-    kinds = {key for key,_ in groups}
+    # Domestic presentations are listed in Japanese but count in both timelines.
+    kinds = {key for key, _ in groups} | {'domestic-conference'}
     timeline_items = [p for p in PUBS if p['type'] in kinds]
     years = {p['id']: int(p['year']) for p in timeline_items}
     span = f'{min(years.values())}–{max(years.values())}'
-    years_json = json.dumps(years, separators=(',',':')).replace('</','<\\/')
-    fallback = 'このタイムラインの表示にはJavaScriptが必要です。' if ja else 'The timeline needs JavaScript. The full lists are available under the other tabs.'
+    years_json = json.dumps(years, separators=(',', ':')).replace('<', r'\u003c')
+    domestic_data = ''
+    fallback = 'このタイムラインの表示にはJavaScriptが必要です。'
+    if not ja:
+        japanese_publications = page_path('publications', 'ja')
+        domestic = [
+            dict(id=p['id'], title=p['title'], href=f'{japanese_publications}#{p["id"]}',
+                 note='Accepted' if p['accepted'] else '発表予定' if p.get('scheduled') else '')
+            for p in timeline_items if p['type'] == 'domestic-conference'
+        ]
+        domestic_json = json.dumps(domestic, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
+        domestic_data = f'<script type="application/json" id="ot-domestic">{domestic_json}</script>'
+        fallback = 'The timeline needs JavaScript. Domestic presentations are listed on the ' + link(japanese_publications + '#domestic-conference', 'Japanese publications page') + '.'
     body += f'<section class="publication-group" id="output-timeline">'+heading(timeline_label,f'<span class="note">{len(timeline_items)} {"件" if ja else "items"}, {span}</span>')
-    body += f'<div class="ot" id="ot-root"><noscript><p>{fallback}</p></noscript></div><script type="application/json" id="ot-years">{years_json}</script>' + research_funding(lang) + '</section>'
+    body += f'<div class="ot" id="ot-root"><noscript><p>{fallback}</p></noscript></div><script type="application/json" id="ot-years">{years_json}</script>' + domestic_data + research_funding(lang) + '</section>'
     return body
 
 def services(lang):

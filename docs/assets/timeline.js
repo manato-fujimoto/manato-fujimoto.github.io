@@ -1,4 +1,4 @@
-// Output Timeline: one square per publication, built from the lists on this page.
+// Output Timeline: one square per publication.
 (() => {
   const root = document.getElementById('ot-root');
   const yearsEl = document.getElementById('ot-years');
@@ -33,19 +33,30 @@
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
   const PUBS = [];
+  function addPublication({id, title, href, note, topicTitle = title}, type, n) {
+    const y = Number(YEAR_OF[id]);
+    if (!y) return;
+    const lt = topicTitle.toLowerCase();
+    PUBS.push({type, y, n, title, href, note,
+      topics: TOPICS.filter(tp => tp.re.test(lt)).map(tp => tp.k)});
+  }
+
   document.querySelectorAll('.publication-group').forEach(group => {
     if (!TYPE[group.id]) return;
     group.querySelectorAll('li.publication[id]').forEach((li, n) => {
-      const y = Number(YEAR_OF[li.id]);
-      if (!y) return;
       const title = (li.querySelector('.pub-title') || li).textContent.trim();
-      const lt = (li.dataset.topicTitle || title).toLowerCase();
       const tags = Array.from(li.querySelectorAll('.pub-tags .status')).map(s => s.textContent.trim());
-      PUBS.push({id: li.id, type: group.id, y, n, title,
-        note: tags.find(x => /^(Accepted|Scheduled|採択済み|発表予定)$/i.test(x)) || '',
-        topics: TOPICS.filter(tp => tp.re.test(lt)).map(tp => tp.k)});
+      const note = tags.find(x => /^(Accepted|Scheduled|採択済み|発表予定)$/i.test(x)) || '';
+      addPublication({id: li.id, title, href: '#' + li.id, note, topicTitle: li.dataset.topicTitle}, group.id, n);
     });
   });
+
+  const domestic = document.getElementById('ot-domestic');
+  if (domestic) {
+    JSON.parse(domestic.textContent).forEach((publication, n) => {
+      addPublication(publication, 'domestic-conference', n);
+    });
+  }
   if (!PUBS.length) return;
 
   const Y0 = Math.min(...PUBS.map(p => p.y)), Y1 = Math.max(...PUBS.map(p => p.y));
@@ -164,9 +175,12 @@
       items.forEach(p => {
         const on = okBase(p) && okTopic(p) && okYear(p); if (on) lit++;
         const a = el('a', 'ot-u' + (on ? '' : ' ot-dim'));
-        a.href = '#' + p.id; a.style.setProperty('--c', TYPE[p.type].color);
+        a.href = p.href; a.style.setProperty('--c', TYPE[p.type].color);
         a.setAttribute('aria-label', y + t(', ', '年、') + TYPE[p.type].one + ': ' + p.title);
-        hover(a, () => showTip(a, p.title, [TYPE[p.type].one + ' · ' + p.y + t('', '年') + (p.note ? ' (' + p.note.toLowerCase() + ')' : ''), t('Select to jump to this entry', '選択すると該当業績へ移動します')], TYPE[p.type].color));
+        const linkHint = !ja && p.type === 'domestic-conference'
+          ? 'Select to open this entry on the Japanese page'
+          : t('Select to jump to this entry', '選択すると該当業績へ移動します');
+        hover(a, () => showTip(a, p.title, [TYPE[p.type].one + ' · ' + p.y + t('', '年') + (p.note ? ' (' + p.note.toLowerCase() + ')' : ''), linkHint], TYPE[p.type].color));
         col.append(a);
       });
       col.append(el('div', 'ot-cnt ot-mono', lit === items.length ? items.length : lit + '/' + items.length));
