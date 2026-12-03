@@ -13,7 +13,7 @@ This is the official personal website of Manato Fujimoto. Last updated: 2026-11-
 - Address: 3-3-138 Sugimoto, Sumiyoshi-ku, Osaka 558-8585, Japan
 - Contact: manato [at] omu.ac.jp
 - Research keywords: Ubiquitous Computing, Wireless Sensing, Activity Recognition, Healthcare & Well-being
-- Publications listed on this site: 39 journal articles, 86 international conference proceedings, 168 domestic conference presentations
+- Publications listed on this site: 40 journal articles, 86 international conference proceedings, 168 domestic conference presentations
 
 - researchmap: https://researchmap.jp/mf_may
 - Google Scholar: https://scholar.google.co.jp/citations?user=h5HEM40AAAAJ&hl=en&oi=ao

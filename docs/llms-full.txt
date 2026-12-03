@@ -13,7 +13,7 @@ This is the official personal website of Manato Fujimoto. Last updated: 2026-11-
 - Address: 3-3-138 Sugimoto, Sumiyoshi-ku, Osaka 558-8585, Japan
 - Contact: manato [at] omu.ac.jp
 - Research keywords: Ubiquitous Computing, Wireless Sensing, Activity Recognition, Healthcare & Well-being
-- Publications listed on this site: 39 journal articles, 86 international conference proceedings, 168 domestic conference presentations
+- Publications listed on this site: 40 journal articles, 86 international conference proceedings, 168 domestic conference presentations
 
 - researchmap: https://researchmap.jp/mf_may
 - Google Scholar: https://scholar.google.co.jp/citations?user=h5HEM40AAAAJ&hl=en&oi=ao
@@ -88,12 +88,13 @@ Topics: Magnetic-field-based localization, implant communications, UWB, and RFID
 - Institute of Electronics, Information and Communication Engineers (IEICE)
 - Information Processing Society of Japan (IPSJ)
 
-## Publications (293 records)
+## Publications (294 records)
 
 Source page: https://manato-fujimoto.github.io/publications.html
 
-### Journal Articles (39)
+### Journal Articles (40)
 
+- J40. Shunta Sato, Ko Watanabe, Ryogo Ueshima, Mengxi Liu, Sungho Suh, Paul Lukowicz, Andreas Dengel, Shoya Ishimaru, Shingo Ata, Manato Fujimoto. Beverage Preference Estimation Through Wearable Sensors. International Journal of Activity and Behavior Computing, Vol. 2027, Issue x, pp. xx-xx, 2027 [Accepted]
 - J39. Hiromichi Taniguchi, Ryo Katsuma, Manato Fujimoto. A Pen-Based Support System with an Accelerometer for Efficient Grading of Multiple-Choice Paper Tests. IPSJ Journal, Vol. xx, No. 2, pp. xxx-xxx, Feb. 2027 [Accepted]
 - J38. Takumi Kobayashi, Taiki Egusa, Yuki Matsuhiro, Jaakko Hyry, Jens Kirchner, Georg Fischer, Manato Fujimoto, Daisuke Anzai. [In-body Cybernetic Avatar Localization Using Quasi-static Magnetic Field Based on Machine Learning for Future Medicine and Healthcare](https://ieeexplore.ieee.org/document/11611596). IEICE Transactions on Communications, Vol. E110-B, No. 2, pp. xx-xx, Feb. 2027 [Invited paper] [Accepted]
 - J37. Noriyuki Tanaka, Ko Watanabe, Shoya Ishimaru, Andreas Dengel, Shingo Ata, Manato Fujimoto. FocusSense: Usability Study of Dashboard Application for Deeplearning Based Concentration Estimation Using Multimodal Sensors. International Journal of Informatics Society — accepted; scheduled for 2027. [Accepted]

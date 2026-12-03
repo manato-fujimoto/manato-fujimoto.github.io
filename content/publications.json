@@ -1,5 +1,16 @@
 [
   {
+    "id": "j040",
+    "label": "J40",
+    "type": "journal",
+    "title": "Beverage Preference Estimation Through Wearable Sensors",
+    "authors": "Shunta Sato, Ko Watanabe, Ryogo Ueshima, Mengxi Liu, Sungho Suh, Paul Lukowicz, Andreas Dengel, Shoya Ishimaru, Shingo Ata, Manato Fujimoto",
+    "venue": "International Journal of Activity and Behavior Computing, Vol. 2027, Issue x, pp. xx-xx, 2027",
+    "year": "2027",
+    "accepted": true,
+    "url": ""
+  },
+  {
     "id": "j039",
     "label": "J39",
     "type": "journal",
