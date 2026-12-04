@@ -93,6 +93,33 @@
   ],
   "news": [
     {
+      "date": "2026-12-03",
+      "text": {
+        "en": "A paper accepted in the International Journal of Activity and Behavior Computing.",
+        "ja": "International Journal of Activity and Behavior Computingに論文が採択されました。"
+      },
+      "slug": "2026-12-03-ijabc",
+      "category": "Journal",
+      "summary": "Beverage Preference Estimation Through Wearable Sensors.",
+      "body_html": "<p>One paper has been accepted for publication in the international journal <em><strong>“International Journal of Activity and Behavior Computing”</strong></em>.</p>",
+      "publications": [
+        "j040"
+      ],
+      "thumbnail": {
+        "src": "assets/news/j40-ijabc.jpg",
+        "alt": "Paper accepted in International Journal of Activity and Behavior Computing: Beverage Preference Estimation Through Wearable Sensors",
+        "width": 1671,
+        "height": 941
+      },
+      "social_image": {
+        "src": "assets/news/j40-ijabc.jpg",
+        "alt": "Paper accepted in International Journal of Activity and Behavior Computing: Beverage Preference Estimation Through Wearable Sensors",
+        "width": 1671,
+        "height": 941,
+        "type": "image/jpeg"
+      }
+    },
+    {
       "date": "2026-11-17",
       "text": {
         "en": "Two papers accepted for presentation at ENTER27.",

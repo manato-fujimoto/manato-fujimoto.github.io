@@ -2,7 +2,7 @@
 
 > Manato Fujimoto（藤本まなと） is an Associate Professor (Ph.D. in Engineering) at the Graduate School of Informatics, Osaka Metropolitan University（大阪公立大学 大学院情報学研究科）, Japan, and a member of the Smart Platform Research Group（スマートプラットフォーム研究室）. Research areas: Ubiquitous Computing, Wireless Sensing, Activity Recognition, Healthcare & Well-being（ユビキタスコンピューティング、無線センシング、行動認識、ヘルスケア・ウェルビーイング）.
 
-This is the official personal website of Manato Fujimoto. Last updated: 2026-11-17.
+This is the official personal website of Manato Fujimoto. Last updated: 2026-12-03.
 
 ## Key facts
 
@@ -397,6 +397,7 @@ Source page: https://manato-fujimoto.github.io/publications.html
 
 ## Recent news
 
+- 2026-12-03: [A paper accepted in the International Journal of Activity and Behavior Computing.](https://manato-fujimoto.github.io/news/2026-12-03-ijabc.html) Beverage Preference Estimation Through Wearable Sensors.
 - 2026-11-17: [Two papers accepted for presentation at ENTER27.](https://manato-fujimoto.github.io/news/2026-11-17-enter27.html) Two papers on urban pedestrian movement and movement analysis using passive BLE observations.
 - 2026-11-06: [A paper accepted in IPSJ Journal.](https://manato-fujimoto.github.io/news/2026-11-06-ipsj-journal.html) A Pen-Based Support System with an Accelerometer for Efficient Grading of Multiple-Choice Paper Tests.
 - 2026-08-27: [A paper accepted for presentation at CNSM 2026.](https://manato-fujimoto.github.io/news/2026-08-27-cnsm-2026.html) RPL-FedID: Reliable Pseudo-Label-Enhanced Federated Device Identification.
@@ -406,4 +407,3 @@ Source page: https://manato-fujimoto.github.io/publications.html
 - 2026-07-11: [A paper accepted in Applied Gerontology.](https://manato-fujimoto.github.io/news/2026-07-11-applied-gerontology.html) Promoting well-being among nursing home residents through the “Be supporters!” initiative.
 - 2026-07-02: [An invited paper accepted in IEICE Transactions on Communications.](https://manato-fujimoto.github.io/news/2026-07-02-in-body-localization.html) Machine learning and quasi-static magnetic fields for in-body device localization.
 - 2026-05-03: [A paper accepted in IEEE Journal of Electromagnetics, RF, and Microwaves in Medicine and Biology.](https://manato-fujimoto.github.io/news/2026-05-03-ieee-jerm.html) Power and Waveform Optimization for Implant Ultra-Wideband Communications Enhanced by Dynamic Sparse Control.
-- 2026-04-12: [A short paper accepted for presentation at COMPSAC 2026.](https://manato-fujimoto.github.io/news/2026-04-12-compsac-2026.html) Realization of Application-aware Networking by Using Information-Centric Networking.
