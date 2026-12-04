@@ -8,7 +8,8 @@
     "venue": "International Journal of Activity and Behavior Computing, Vol. 2027, Issue x, pp. xx-xx, 2027",
     "year": "2027",
     "accepted": true,
-    "url": ""
+    "url": "",
+    "international_coauthorship": true
   },
   {
     "id": "j039",
@@ -166,7 +167,8 @@
     "venue": "Cryptography, Vol. 7, No. 1, Article ID 13, pp. 1-15, Mar. 2023",
     "year": "2023",
     "accepted": false,
-    "url": "https://www.mdpi.com/2410-387X/7/1/13"
+    "url": "https://www.mdpi.com/2410-387X/7/1/13",
+    "international_coauthorship": true
   },
   {
     "id": "j026",
