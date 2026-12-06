@@ -77,6 +77,12 @@ Publicationsページの「Output Timeline」は、学術論文・国際会議�
 - 研究トピックの分類は、`docs/assets/timeline.js` 内の `TOPICS` で定義しています。タイトル中の語による自動分類です。
 - 「Last 5 years」は日本時間の当年を含む5暦年について、Journal・International Conference・Domestic Conferenceの全件を合計します。グラフの絞り込みには連動しません。2026年は2022–2026年、2027年は2023–2027年です。年明けに自動更新し、開いたままのページや再表示したタブでも期間を更新します。再ビルドや年ごとの手動変更は不要です。
 
+### 過去の国際会議論文
+
+国際会議一覧には2021年10月以降のみ表示します。2021年9月以前の論文は `docs/conference-archive.html` と `docs/ja/conference-archive.html` に生成します。この別ページは通常のナビゲーション・サイトマップに追加せず、`noindex, follow` としています。
+
+Output Timelineには過去分を含む全件を表示し、過去論文のマスから別ページの該当論文へ移動できます。従来の `publications.html#c058` などのリンクも別ページへ転送します。判定と生成は `scripts/build.py` に含まれ、再生成時にも維持されます。
+
 ### NewsとPublicationsの論文情報を連動させる
 
 論文情報の編集元は `content/publications.json` に一本化しています。巻・号・ページは対象論文の `venue` に入力してください。タイトル、著者、URL、採択状態、タグも同じレコードで管理します。

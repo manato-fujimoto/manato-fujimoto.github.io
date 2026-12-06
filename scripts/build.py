@@ -98,6 +98,8 @@ def page_description(page, lang, news_item=None):
         if lang == 'ja':
             return news_item['text']['ja'] + ' ' + ' ／ '.join(publication_title(p, lang) for p in news_publications(news_item))
         return news_item['summary']
+    if page == 'conference-archive':
+        return '2021年9月以前の国際会議論文。' if lang == 'ja' else 'International conference proceedings through September 2021.'
     if page == 'index':
         return DATA['description'][lang]
     return DATA['page_descriptions_ja' if lang == 'ja' else 'page_descriptions'][page]
@@ -143,7 +145,7 @@ def scholarly_article(p, person_id, lang='en'):
         if name == DATA['name']['en'] or re.sub(r'\s+', '', name) == re.sub(r'\s+', '', DATA['name']['ja']):
             author['@id'] = person_id
         authors.append(author)
-    url = canonical_url('publications') + '#' + p['id']
+    url = canonical_url('conference-archive', lang) + '#' + p['id'] if is_archived_conference(p) else canonical_url('publications') + '#' + p['id']
     article = {
         '@type': 'ScholarlyArticle', '@id': url, 'url': url,
         'identifier': p['label'], 'name': publication_title(p, lang),
@@ -200,7 +202,7 @@ def structured_data(page, title, description, news_item=None, lang='en'):
         'publisher': {'@id': person_id},
     }
     page_type = {'index': 'ProfilePage', 'news': 'CollectionPage', 'research': 'CollectionPage',
-                 'publications': 'CollectionPage', 'services': 'WebPage'}.get(page, 'WebPage')
+                 'publications': 'CollectionPage', 'conference-archive': 'CollectionPage', 'services': 'WebPage'}.get(page, 'WebPage')
     webpage = {
         '@type': page_type, '@id': canonical_url(page, lang) + '#webpage',
         'url': canonical_url(page, lang), 'name': title, 'description': description,
@@ -211,8 +213,10 @@ def structured_data(page, title, description, news_item=None, lang='en'):
     graph = [person, website, webpage]
     if page != 'index':
         # Breadcrumb trail: Home > section (> article).
-        section_page = 'news' if news_item is not None else page
+        section_page = 'news' if news_item is not None else 'publications' if page == 'conference-archive' else page
         trail = [(NAV[lang][0], canonical_url('index', lang)), (NAV[lang][PAGES.index(section_page)], canonical_url(section_page, lang))]
+        if page == 'conference-archive':
+            trail.append(('2021年9月以前' if lang == 'ja' else 'Through September 2021', canonical_url(page, lang)))
         if news_item is not None:
             trail.append((news_item['text'][lang], canonical_url(page, lang)))
         breadcrumb_id = canonical_url(page, lang) + '#breadcrumb'
@@ -235,13 +239,14 @@ def structured_data(page, title, description, news_item=None, lang='en'):
         webpage['mainEntity'] = article
     elif page == 'index':
         webpage['mainEntity'] = {'@id': person_id}
-    elif page == 'publications':
+    elif page in ('publications', 'conference-archive'):
+        items = [p for p in PUBS if is_archived_conference(p)] if page == 'conference-archive' else PUBS
         webpage['mainEntity'] = {
             '@type': 'ItemList', 'name': 'Publications by ' + DATA['name']['en'],
-            'numberOfItems': len(PUBS),
+            'numberOfItems': len(items),
             'itemListElement': [
                 {'@type': 'ListItem', 'position': i, 'item': scholarly_article(p, person_id, lang)}
-                for i, p in enumerate(PUBS, 1)
+                for i, p in enumerate(items, 1)
             ],
         }
     data = {'@context': 'https://schema.org', '@graph': graph}
@@ -332,13 +337,15 @@ def shell(page, lang, body, news_item=None):
     root = lang_root + ('../' if lang == 'ja' else '')    # to the site root, where assets live
     home_href = lang_root or './'
     name = text(DATA['name'], lang)
-    active_page = 'news' if news_item is not None else page
+    active_page = 'news' if news_item is not None else 'publications' if page == 'conference-archive' else page
     label = NAV[lang][PAGES.index(active_page)]
     title = (news_item['text'][lang] + ' — ' + DATA['name'][lang]) if news_item is not None else (DATA['name'][lang] if page == 'index' else f'{label} — {DATA["name"][lang]}')
     if page == 'index' and lang == 'en':
         title += '（' + DATA['name']['ja'].replace(' ', '') + '）'
     elif page == 'index':
         title += '（' + DATA['name']['en'] + '）'
+    if page == 'conference-archive':
+        title = ('国際会議論文（2021年9月以前）' if lang == 'ja' else 'International Conference Proceedings — Through September 2021') + ' — ' + DATA['name'][lang]
     full_title = title + ' | ' + ('大阪公立大学' if lang == 'ja' else 'Osaka Metropolitan University')
     description = page_description(page, lang, news_item)
     canonical = canonical_url(page, lang)
@@ -392,12 +399,14 @@ def shell(page, lang, body, news_item=None):
     verification = DATA.get('google_site_verification', '')
     verification_meta = f'\n  <meta name="google-site-verification" content="{E(verification, quote=True)}">' if verification and page == 'index' and lang == 'en' else ''
     page_scripts = ''
-    if page == 'publications':
+    if page in ('publications', 'conference-archive'):
         publications_css_version = sha256((OUT / 'assets/publications.css').read_bytes()).hexdigest()[:12]
         publications_js_version = sha256((OUT / 'assets/publications.js').read_bytes()).hexdigest()[:12]
         timeline_css_version = sha256((OUT / 'assets/timeline.css').read_bytes()).hexdigest()[:12]
         timeline_js_version = sha256((OUT / 'assets/timeline.js').read_bytes()).hexdigest()[:12]
         page_scripts = f'\n  <link rel="stylesheet" href="{root}assets/publications.css?v={publications_css_version}">\n  <link rel="stylesheet" href="{root}assets/timeline.css?v={timeline_css_version}">\n  <script src="{root}assets/publications.js?v={publications_js_version}" defer></script>\n  <script src="{root}assets/timeline.js?v={timeline_js_version}" defer></script>'
+    if page == 'conference-archive':
+        page_scripts = f'\n  <link rel="stylesheet" href="{root}assets/publications.css?v={publications_css_version}">\n  <script src="{root}assets/publications.js?v={publications_js_version}" defer></script>'
     if page == 'publications':
         funding_css_version = sha256((OUT / 'assets/funding.css').read_bytes()).hexdigest()[:12]
         funding_js_version = sha256((OUT / 'assets/funding.js').read_bytes()).hexdigest()[:12]
@@ -420,7 +429,7 @@ def shell(page, lang, body, news_item=None):
   <title>{E(full_title)}</title>
   <meta name="description" content="{E(description, quote=True)}">
   <meta name="author" content="Manato Fujimoto">{verification_meta}
-  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+  <meta name="robots" content="{'noindex, follow' if page == 'conference-archive' else 'index, follow, max-snippet:-1, max-image-preview:large'}">
   <link rel="canonical" href="{E(canonical, quote=True)}">{alternates}
   <meta property="og:type" content="{'article' if news_item is not None else 'profile' if page == 'index' else 'website'}">
   <meta property="og:locale" content="{'ja_JP' if lang == 'ja' else 'en_US'}">
@@ -795,23 +804,21 @@ def publication_list(items, lang):
     return '<ol class="publications">' + ''.join(publication_item(p, lang, bib_root=bib_root) for p in items) + '</ol>'
 
 
-def conference_periods(items, lang):
-    recent, archive = [], []
-    for paper in items:
-        year = int(paper['year'])
-        date = bib_date(paper['venue'].rstrip('. ').rsplit(',', 1)[-1].strip()) if year == 2021 else None
-        is_recent = year > 2021 or (date is not None and date[0] in ('oct', 'nov', 'dec'))
-        (recent if is_recent else archive).append(paper)
+def is_archived_conference(paper):
+    if paper['type'] != 'conference':
+        return False
+    year = int(paper['year'])
+    month = bib_date(paper['venue'].rstrip('. ').rsplit(',', 1)[-1].strip()) if year == 2021 else None
+    return year < 2021 or (year == 2021 and (month is None or month[0] not in ('oct', 'nov', 'dec')))
 
-    labels = ('2021年10月以降', '2021年9月以前') if lang == 'ja' else ('October 2021 onward', 'Through September 2021')
-    label = '国際会議論文の発表時期' if lang == 'ja' else 'International conference publication period'
-    tabs, panels = [], []
-    for period, title, papers in zip(('recent', 'archive'), labels, (recent, archive)):
-        tab_id = f'conference-tab-{period}'
-        panel_id = f'conference-panel-{period}'
-        tabs.append(f'<button type="button" role="tab" id="{tab_id}" aria-controls="{panel_id}">{title} <span>{len(papers)}</span></button>')
-        panels.append(f'<div class="conference-period" id="{panel_id}" aria-labelledby="{tab_id}">{publication_list(papers, lang)}</div>')
-    return f'<div class="conference-periods" role="tablist" aria-label="{label}" hidden>{"".join(tabs)}</div>' + ''.join(panels)
+
+def conference_archive(lang):
+    ja = lang == 'ja'
+    items = [p for p in PUBS if is_archived_conference(p)]
+    body = intro('国際会議論文' if ja else 'International Conference Proceedings',
+                 '2021年9月以前の業績' if ja else 'Through September 2021')
+    body += '<p>' + link('publications.html#output-timeline', '業績タイムラインに戻る' if ja else 'Back to Output Timeline') + '</p>'
+    return body + '<section class="publication-group" id="conference">' + publication_list(items, lang) + '</section>'
 
 
 def publications(lang):
@@ -824,13 +831,16 @@ def publications(lang):
     body += '<nav class="section-nav" aria-label="'+('業績の種別' if ja else 'Publication categories')+'">'+''.join(link('#'+key,label) for key,label in groups+[('output-timeline',timeline_label)])+'</nav>'
     for kind,label in groups:
         items = [p for p in PUBS if p['type']==kind]
+        if kind == 'conference':
+            items = [p for p in items if not is_archived_conference(p)]
         count_label = '件' if ja else 'papers'
-        body += f'<section class="publication-group" id="{kind}">'+heading(label,f'<span class="note">{len(items)} {count_label}</span>')
+        period = (' · 2021年10月以降' if ja else ' · October 2021 onward') if kind == 'conference' else ''
+        body += f'<section class="publication-group" id="{kind}">'+heading(label,f'<span class="note">{len(items)} {count_label}{period}</span>')
         if kind == 'journal':
             year, release = JOURNAL_METRICS['metric_year'], JOURNAL_METRICS['release_year']
             metric_note = f'掲載誌の{year}年Journal Impact Factor（{release}年公表）を、確認できた誌に表示しています。数値から出典を確認できます。' if ja else f'Journal Impact Factors are {year} values, released in {release}, shown where verified. Each value links to its source.'
             body += f'<p class="metrics-note">{metric_note}</p>'
-        body += conference_periods(items, lang) if kind == 'conference' else publication_list(items, lang)
+        body += publication_list(items, lang)
         body += '</section>'
     # Domestic presentations are listed in Japanese but count in both timelines.
     kinds = {key for key, _ in groups} | {'domestic-conference'}
@@ -838,6 +848,10 @@ def publications(lang):
     years = {p['id']: int(p['year']) for p in timeline_items}
     span = f'{min(years.values())}–{max(years.values())}'
     years_json = json.dumps(years, separators=(',', ':')).replace('<', r'\u003c')
+    archive = [dict(id=p['id'], title=publication_title(p, lang), href='conference-archive.html#' + p['id'],
+                    note='', topicTitle=p['title']) for p in timeline_items if is_archived_conference(p)]
+    archive_json = json.dumps(archive, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
+    archive_data = f'<script type="application/json" id="ot-conference-archive">{archive_json}</script>'
     domestic_data = ''
     fallback = 'このタイムラインの表示にはJavaScriptが必要です。'
     if not ja:
@@ -851,7 +865,7 @@ def publications(lang):
         domestic_data = f'<script type="application/json" id="ot-domestic">{domestic_json}</script>'
         fallback = 'The timeline needs JavaScript. Domestic presentations are listed on the ' + link(japanese_publications + '#domestic-conference', 'Japanese publications page') + '.'
     body += f'<section class="publication-group" id="output-timeline">'+heading(timeline_label,f'<span class="note">{len(timeline_items)} {"件" if ja else "items"}, {span}</span>')
-    body += f'<div class="ot" id="ot-root"><noscript><p>{fallback}</p></noscript></div><script type="application/json" id="ot-years">{years_json}</script>' + domestic_data + research_funding(lang) + '</section>'
+    body += f'<div class="ot" id="ot-root"><noscript><p>{fallback}</p></noscript></div><script type="application/json" id="ot-years">{years_json}</script>' + archive_data + domestic_data + research_funding(lang) + '</section>'
     return body
 
 def services(lang):
@@ -907,7 +921,7 @@ def main():
     for lang in LANGS:
         out = OUT / 'ja' if lang == 'ja' else OUT
         (out / 'news').mkdir(parents=True, exist_ok=True)
-        for page, render in [('index',home),('news',news),('research',research),('publications',publications),('services',services)]:
+        for page, render in [('index',home),('news',news),('research',research),('publications',publications),('conference-archive',conference_archive),('services',services)]:
             (out / (page+'.html')).write_text(shell(page,lang,render(lang)),encoding='utf-8')
         for item in news_items():
             path = news_path(item)
@@ -915,7 +929,7 @@ def main():
     bib_count = write_bibtex_files()
     (OUT / '.nojekyll').touch()
     write_discovery_files()
-    print(f'Generated {len(PAGES) + len(news_items())} HTML pages in each of English and Japanese with {len(PUBS)} publication records, plus sitemap.xml, robots.txt, llms.txt, llms-full.txt and BibTeX files for {bib_count['journal']} journal articles and {bib_count['conference']} conference papers.')
+    print(f'Generated {len(PAGES) + 1 + len(news_items())} HTML pages in each of English and Japanese with {len(PUBS)} publication records, plus sitemap.xml, robots.txt, llms.txt, llms-full.txt and BibTeX files for {bib_count['journal']} journal articles and {bib_count['conference']} conference papers.')
 
 if __name__=='__main__':
     main()

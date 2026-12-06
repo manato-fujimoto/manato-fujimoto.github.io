@@ -57,6 +57,13 @@
       addPublication(publication, 'domestic-conference', n);
     });
   }
+  const archive = document.getElementById('ot-conference-archive');
+  if (archive) {
+    const recentCount = PUBS.filter(p => p.type === 'conference').length;
+    JSON.parse(archive.textContent).forEach((p, n) => {
+      addPublication(p, 'conference', n + recentCount);
+    });
+  }
   if (!PUBS.length) return;
 
   const Y0 = Math.min(...PUBS.map(p => p.y)), Y1 = Math.max(...PUBS.map(p => p.y));
