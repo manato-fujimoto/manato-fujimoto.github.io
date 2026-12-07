@@ -15,7 +15,6 @@ OUT = ROOT / 'docs'
 DATA = json.loads((ROOT / 'content/site.json').read_text(encoding='utf-8'))
 PUBS = json.loads((ROOT / 'content/publications.json').read_text(encoding='utf-8'))
 JOURNAL_METRICS = json.loads((ROOT / 'content/journal-metrics.json').read_text(encoding='utf-8'))
-FUNDING = json.loads((ROOT / 'content/funding.json').read_text(encoding='utf-8'))
 E = escape
 PAGES = ['index', 'news', 'research', 'publications', 'services']
 NAV = {'en': ['Home', 'News', 'Research', 'Publications', 'Services'], 'ja': ['ホーム', 'お知らせ', '研究内容', '研究業績', '学会活動']}
@@ -407,10 +406,6 @@ def shell(page, lang, body, news_item=None):
         page_scripts = f'\n  <link rel="stylesheet" href="{root}assets/publications.css?v={publications_css_version}">\n  <link rel="stylesheet" href="{root}assets/timeline.css?v={timeline_css_version}">\n  <script src="{root}assets/publications.js?v={publications_js_version}" defer></script>\n  <script src="{root}assets/timeline.js?v={timeline_js_version}" defer></script>'
     if page == 'conference-archive':
         page_scripts = f'\n  <link rel="stylesheet" href="{root}assets/publications.css?v={publications_css_version}">\n  <script src="{root}assets/publications.js?v={publications_js_version}" defer></script>'
-    if page == 'publications':
-        funding_css_version = sha256((OUT / 'assets/funding.css').read_bytes()).hexdigest()[:12]
-        funding_js_version = sha256((OUT / 'assets/funding.js').read_bytes()).hexdigest()[:12]
-        page_scripts += f'\n  <link rel="stylesheet" href="{root}assets/funding.css?v={funding_css_version}">\n  <script src="{root}assets/funding.js?v={funding_js_version}" defer></script>'
     if page == 'news':
         page_scripts += f'\n  <script src="{root}assets/news.js" defer></script>'
     # Access counter (footer link). The counter and its login live in Google Apps Script.
@@ -787,18 +782,6 @@ def news_article(item, lang):
         body += link(older['slug'] + '.html', f'<span>{"以前の記事 →" if ja else "Older article →"}</span>' + text(older['text'], lang), 'article-neighbor article-neighbor-older')
     return body + '</nav></footer></article>'
 
-def research_funding(lang):
-    records = json.dumps(FUNDING, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
-    ja = lang == 'ja'
-    title = '研究費獲得実績' if ja else 'Research Funding'
-    years = '年度 · 2014–2028' if ja else 'FISCAL YEARS · 2014–2028'
-    caption = 'バーは研究期間を年度単位で示します。カーソルを合わせると研究課題名と藤本の役割が表示され、選択すると詳細を確認できます。' if ja else 'Bars show project periods by fiscal year. Hover for the project title and Fujimoto’s role, or tap for details.'
-    other = 'その他の研究費' if ja else 'Other Funding'
-    other_detail = '民間財団助成・Society 5.0 · 4件' if ja else 'Foundation grants &amp; Society 5.0 · 4 projects'
-    note = '研究課題名は英語表記からの日本語訳です。' if ja else 'Project titles are English translations.'
-    return f'<section id="research-funding" class="rf" lang="{lang}" aria-labelledby="rf-title">\n  <div class="rf-heading"><h3 id="rf-title">{title}</h3><span>{years}</span></div>\n  <p class="rf-caption">{caption}</p>\n  <div id="rf-main-chart"></div>\n  <details class="rf-more"><summary>{other} <span>{other_detail}</span></summary><div id="rf-other-chart"></div></details>\n  <div id="rf-detail" class="rf-detail" aria-live="polite" aria-atomic="true" hidden></div>\n  <p class="rf-source">{note}</p>\n</section>' + f'<script type="application/json" id="rf-data">{records}</script>'
-
-
 def publication_list(items, lang):
     bib_root = '../' if lang == 'ja' else ''
     return '<ol class="publications">' + ''.join(publication_item(p, lang, bib_root=bib_root) for p in items) + '</ol>'
@@ -865,7 +848,7 @@ def publications(lang):
         domestic_data = f'<script type="application/json" id="ot-domestic">{domestic_json}</script>'
         fallback = 'The timeline needs JavaScript. Domestic presentations are listed on the ' + link(japanese_publications + '#domestic-conference', 'Japanese publications page') + '.'
     body += f'<section class="publication-group" id="output-timeline">'+heading(timeline_label,f'<span class="note">{len(timeline_items)} {"件" if ja else "items"}, {span}</span>')
-    body += f'<div class="ot" id="ot-root"><noscript><p>{fallback}</p></noscript></div><script type="application/json" id="ot-years">{years_json}</script>' + archive_data + domestic_data + research_funding(lang) + '</section>'
+    body += f'<div class="ot" id="ot-root"><noscript><p>{fallback}</p></noscript></div><script type="application/json" id="ot-years">{years_json}</script>' + archive_data + domestic_data + '</section>'
     return body
 
 def services(lang):
